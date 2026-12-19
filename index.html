@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>環保站影片播放器</title><style>
-:root{--bg:#0f1413;--pn:#1a2220;--ln:#2d3a36;--fg:#eef3f0;--mut:#8da39b;--ac:#8fd3b6;--ink:#0b1210}
+:root{--bg:#eaf5fc;--pn:#ffffff;--ln:#bcd6ea;--fg:#13355c;--mut:#4f7391;--ac:#1f5fa8;--ink:#ffffff}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -18,7 +19,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-off
 button.big{background:var(--ac);color:var(--ink);border:0;font-weight:700;font-size:clamp(24px,3.4vw,40px);padding:22px 64px;border-radius:16px}
 .chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .chip.on{background:var(--ac);color:var(--ink);border-color:var(--ac);font-weight:700}
-#bar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#0a0f0e;border-top:1px solid var(--ln);flex-wrap:wrap}
+#bar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#ffffff;border-top:1px solid var(--ln);flex-wrap:wrap}
 .step{border-radius:999px;padding:8px 16px;color:var(--mut);font-size:16px}
 .step.on{background:var(--ac);color:var(--ink);border-color:var(--ac);font-weight:700}
 .step.done{color:var(--fg)}
@@ -35,7 +36,12 @@ button.big{background:var(--ac);color:var(--ink);border:0;font-weight:700;font-s
 button.acc{background:var(--ac);color:var(--ink);border:0;font-weight:700}
 #cfg textarea{width:100%;height:64px;padding:10px 12px;margin-bottom:6px;background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:8px;font-size:13px}
 #cfg pre{white-space:pre-wrap;word-break:break-all;background:var(--bg);padding:10px;border-radius:8px;font-size:12px;color:var(--fg)}
-#prog{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;padding:6px 14px;background:#0a0f0e;font-size:14px;color:var(--fg)}#prog:empty{display:none}#prog button{padding:4px 10px;font-size:13px}</style></head>
+#prog{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;padding:6px 14px;background:#ffffff;font-size:14px;color:var(--fg)}#prog:empty{display:none}#prog button{padding:4px 10px;font-size:13px}#ov{background:radial-gradient(ellipse 28% 14% at 18% 22%,rgba(255,255,255,.95),transparent 70%),radial-gradient(ellipse 22% 11% at 80% 16%,rgba(255,255,255,.9),transparent 70%),radial-gradient(ellipse 34% 13% at 72% 80%,rgba(255,255,255,.85),transparent 70%),radial-gradient(ellipse 26% 12% at 14% 76%,rgba(255,255,255,.8),transparent 70%),linear-gradient(180deg,#8cc4ea 0%,#c5e3f6 55%,#eaf6fd 100%)}
+#ov::before{content:"";position:absolute;left:0;right:0;bottom:3%;height:34%;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 130'><g fill='white' fill-opacity='.75' stroke='white' stroke-width='1.5'><path d='M120 18C98 48 98 88 120 108C142 88 142 48 120 18Z' transform='rotate(-72 120 108)'/><path d='M120 18C98 48 98 88 120 108C142 88 142 48 120 18Z' transform='rotate(72 120 108)'/><path d='M120 18C98 48 98 88 120 108C142 88 142 48 120 18Z' transform='rotate(-44 120 108)'/><path d='M120 18C98 48 98 88 120 108C142 88 142 48 120 18Z' transform='rotate(44 120 108)'/><path d='M120 18C98 48 98 88 120 108C142 88 142 48 120 18Z' transform='rotate(0 120 108)'/></g></svg>") center bottom/contain no-repeat;pointer-events:none}
+#ov>*{position:relative}
+#ov h1{text-shadow:0 2px 12px rgba(255,255,255,.8)}
+#ov p{color:#2c5b86}
+</style></head>
 <body>
 <div id="app">
   <div id="stage">
@@ -126,7 +132,7 @@ function danceQ(fresh) {   // 傳法健身：從頻道影片隨機抽 2～3 部�
   const rows = (ls('pool_dance') || []).filter(r => r[2] > 0);
   rows.forEach(([v, t, s]) => { T[v] = t; DUR[v] = s; });
   const p = ls('day_dance');
-  if (!fresh && p && p.date === today() && p.q.length && p.q.every(v => DUR[v])) return p.q;
+  if (!fresh && p && p.date === today() && Array.isArray(p.q) && p.q.length && p.q.every(v => DUR[v])) return p.q;   // 舊版存的是 {i}，沒有 q，要略過
   let best = [], bd = 1e9;
   for (let n = 0; n < 4000 && rows.length; n++) {
     const k = Math.min(rows.length, Math.random() < 0.5 ? 2 : 3), q = [];
