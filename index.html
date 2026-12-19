@@ -82,7 +82,8 @@ function list(k) {   // 依標題日期由新到舊；沒寫日期的影片沿�
 }
 let ids = { love: list('love'), story: list('story') };
 /* 放在網站上時，讀 GitHub 每天自動更新的 data.json（直接開檔時略過） */
-if (location.protocol !== 'file:') fetch('data.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+const loadData = u => fetch(u + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+if (location.protocol !== 'file:') loadData('data.json').then(d => d || loadData('https://dennytlyang666.github.io/tzuchi/data.json')).then(d => {
   if (!d) return;
   if (Array.isArray(d.dance) && d.dance.length) ls('pool_dance', d.dance);
   ['love', 'story'].forEach(k => {
