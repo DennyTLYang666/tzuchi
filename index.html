@@ -100,6 +100,8 @@ if (location.protocol !== 'file:') loadData('data.json').then(d => d || loadData
   ids = { love: list('love'), story: list('story') };
 }).catch(() => {});
 const E = 'https://www.youtube-nocookie.com/embed/';
+const setNow = t => { $('now').textContent = t; $('now').title = t; };   // 滑鼠移上去會顯示完整標題
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 let stage = 0, W = '', curQ = [], qi = 0, lastSt = -2, errAt = 0, tail = '';
 
 function pick(k, n, fresh) {
@@ -149,7 +151,7 @@ function danceQ(fresh) {   // 傳法健身：從頻道影片隨機抽 2～3 部�
 }
 function prog(q) {
   const el = $('prog');
-  el.innerHTML = (q || []).map((v, i) => `<span>${i + 1}. ${T[v] || '新影片'}</span><button data-i="${i}">✕ 換掉這部</button>`).join('');
+  el.innerHTML = (q || []).map((v, i) => `<span title="${esc(T[v] || '新影片')}">${i + 1}. ${T[v] || '新影片'}</span><button data-i="${i}">✕ 換掉這部</button>`).join('');
   el.querySelectorAll('button').forEach(b => b.onclick = () => swapOne(+b.dataset.i));
 }
 function swapOne(i) {   // 跳過其中一部：記為已播，換成下一支沒播過的（由新到舊）
@@ -164,7 +166,7 @@ function swapOne(i) {   // 跳過其中一部：記為已播，換成下一支�
   run(stage);
 }
 function gate(s) {
-  stage = s; mark(); prog(); curQ = []; $('player').src = 'about:blank'; $('now').textContent = '';
+  stage = s; mark(); prog(); curQ = []; $('player').src = 'about:blank'; setNow('');
   if (s === 0) ov('傳法健身', '2～3 部，約 10 分鐘，跳完按「下一階段」', '▶ 開始健身', () => run(0));
   else if (s === 1) ov('慈濟充滿愛', `今天 ${S.loveN} 部，優先播最新沒播過的`, '▶ 開始播放', () => run(1));
   else ov('證嚴法師說故事', `今天 ${S.storyN} 部，優先播最新沒播過的`, '▶ 開始播放', () => run(2));
@@ -182,7 +184,7 @@ function run(s, fresh) {
   tail = s === 0 ? `（共約 ${Math.round(q.reduce((a, v) => a + (DUR[v] || 0), 0) / 60)} 分鐘）` : '';
   if (location.protocol === 'file:') {   // 直接開檔時 YouTube 不給嵌入（錯誤 153），改在同一個 YouTube 分頁播放
     window.open(W, 'ytplayer');
-    $('now').textContent = txt;
+    setNow(txt);
     return ov('已在 YouTube 分頁播放', txt + '<br><br>直接開檔時 YouTube 不允許嵌入，所以改在另一個分頁播放。', '↗ 重新開啟', () => run(s));
   }
   $('ov').classList.add('hide'); playQ();
@@ -207,12 +209,12 @@ $('player').addEventListener('load', () => { listen(); setTimeout(listen, 1000);
 function playQ() {   // 一次只播一部，播完由我們自己接下一部（這樣才能處理單部無法播放的情況）
   lastSt = -2;
   $('player').src = E + curQ[qi] + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
-  $('now').textContent = `${qi + 1}/${curQ.length}　${T[curQ[qi]] || ''}${tail}`;
+  setNow(`${qi + 1}/${curQ.length}　${T[curQ[qi]] || ''}${tail}`);
 }
 function adv() { if (qi < curQ.length - 1) { qi++; playQ(); } else stageDone(); }
 function onErr(c) {
   if (Date.now() - errAt < 1500) return; errAt = Date.now();
-  if (c === 153 || c === 152) { $('now').textContent = `無法嵌入播放（錯誤 ${c}）`; return; }
+  if (c === 153 || c === 152) { setNow(`無法嵌入播放（錯誤 ${c}）`); return; }
   const v = curQ[qi];
   if (c === 100 || c === 101 || c === 150) {   // 影片不存在或不允許嵌入：記起來，之後不再排，並換一支
     ls('bad', [...new Set([...(ls('bad') || []), v])]);
