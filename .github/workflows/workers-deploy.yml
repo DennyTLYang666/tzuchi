@@ -9,12 +9,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      # 若有建置步驟，取消註解並改成你的指令
-      # - name: Build
-      #   run: npm ci && npm run build
       - name: Deploy
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+          command: pages deploy dist --project-name=tzuchi
