@@ -1,4 +1,5 @@
 .github
+.git
 update.py
 wrangler.jsonc
 .assetsignore
