@@ -1,5 +1,9 @@
+node_modules
 .github
 .git
 update.py
+package.json
+package-lock.json
 wrangler.jsonc
+wrangler.toml
 .assetsignore
