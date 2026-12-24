@@ -1,7 +1,12 @@
 name: Deploy Tzuchi
-on: [push]
+on:
+  push:
+  workflow_run:   # 機器人自動 push 不會觸發 on: push，所以每日更新跑完後要另外接著部署
+    workflows: [update-playlists]
+    types: [completed]
 jobs:
   deploy:
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
